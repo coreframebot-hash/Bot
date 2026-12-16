@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0a10">
+    <title>Coreframe Technologies™ · My bot</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #f3f2f7;
+        --muted: #8b87a0;
+        --line: #2a2540;
+        --panel: #13111c;
+        --green: #a78bfa;
+        --deep-green: #2e1065;
+        --red: #fb7185;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        isolation: isolate;
+        background: radial-gradient(ellipse at 50% -15%, #2b1752 0, #0b0a10 46rem);
+        color: var(--ink);
+        font: 15px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      body::before { position: fixed; z-index: -1; inset: 0; content: ""; pointer-events: none; background: radial-gradient(ellipse at 88% 55%, #6d28d91c, transparent 34%), radial-gradient(ellipse at 5% 76%, #a78bfa12, transparent 30%); }
+      main { width: min(100% - 32px, 960px); margin: 0 auto; padding: 38px 0 56px; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 54px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 760; letter-spacing: .02em; }
+      .mark { width: 38px; height: 38px; }
+      .local { color: var(--muted); font-size: 12px; }
+      .account { display: flex; align-items: center; gap: 12px; }
+      .logout { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 7px 13px; font: inherit; font-size: 12px; cursor: pointer; }
+      .welcome { border: 1px solid #5b21b6; background: #1c1430; border-radius: 12px; padding: 12px 14px; margin: -26px 0 26px; font-size: 14px; }
+      .hero { max-width: 680px; margin-bottom: 28px; }
+      .eyebrow { color: var(--green); font-size: 11px; font-weight: 750; letter-spacing: .17em; text-transform: uppercase; }
+      h1 { margin: 10px 0 8px; font-size: clamp(34px, 7vw, 58px); line-height: 1.02; letter-spacing: -.055em; }
+      .hero p { margin: 0; color: var(--muted); font-size: 16px; }
+      .layout { display: grid; grid-template-columns: 1.1fr .9fr; gap: 18px; align-items: stretch; }
+      .card { border: 1px solid #ffffff16; border-radius: 20px; background: color-mix(in srgb, var(--panel) 70%, transparent); padding: 24px; box-shadow: 0 22px 70px #00000028, inset 0 1px #ffffff08; backdrop-filter: blur(18px); transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; animation: rise-in .55s both; }
+      .card:hover { transform: translateY(-2px); border-color: #a78bfa40; box-shadow: 0 26px 76px #00000035, inset 0 1px #ffffff0d; }
+      @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      .categories { display: flex; gap: 8px; overflow-x: auto; margin: -30px 0 30px; padding: 0 0 4px; scrollbar-width: thin; }
+      .categories a { flex: 0 0 auto; border: 1px solid #ffffff14; border-radius: 999px; padding: 8px 13px; color: var(--muted); background: #ffffff06; text-decoration: none; font-size: 12px; transition: .2s ease; }
+      .categories a:hover, .categories a:focus-visible { color: var(--ink); border-color: #a78bfa70; background: #8b5cf61a; outline: none; }
+      .card h2 { margin: 0 0 6px; font-size: 18px; letter-spacing: -.02em; }
+      .sub { margin: 0; color: var(--muted); font-size: 13px; }
+      .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; padding: 8px 11px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 12px; }
+      .dot { width: 7px; height: 7px; border-radius: 50%; background: #728078; }
+      .status[data-connected="true"] { border-color: #5b21b6; color: var(--green); background: #1c1430; }
+      .status[data-connected="true"] .dot { background: var(--green); box-shadow: 0 0 12px #a78bfa88; }
+      .pairing { margin-top: 22px; }
+      .tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+      .tab { border: 0; border-bottom: 2px solid transparent; padding: 10px 12px; color: var(--muted); background: transparent; cursor: pointer; font: inherit; }
+      .tab[aria-selected="true"] { color: var(--green); border-color: var(--green); }
+      .panel[hidden] { display: none; }
+      .qr-stage { display: grid; place-items: center; min-height: 300px; border: 1px dashed #3b3458; border-radius: 15px; background: #0e0c15; }
+      #qr { display: block; width: min(100%, 260px); aspect-ratio: 1; padding: 10px; border-radius: 12px; background: white; }
+      .placeholder { max-width: 230px; padding: 25px; color: var(--muted); text-align: center; }
+      .placeholder strong { display: block; margin-bottom: 5px; color: var(--ink); }
+      label { display: block; margin: 4px 0 8px; font-size: 12px; font-weight: 650; }
+      input { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 13px 14px; outline: none; background: #0e0c15; color: var(--ink); font: inherit; }
+      input:focus { border-color: var(--green); box-shadow: 0 0 0 3px #8b5cf62e; }
+      .hint { margin: 8px 0 15px; color: var(--muted); font-size: 12px; }
+      .primary { width: 100%; border: 0; border-radius: 11px; padding: 13px 15px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; cursor: pointer; font: inherit; font-weight: 760; }
+      .primary:disabled { cursor: wait; opacity: .55; }
+      .code { margin-top: 18px; border-radius: 12px; padding: 17px; background: #0e0c15; color: var(--green); font: 750 25px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .18em; text-align: center; }
+      .error { min-height: 22px; margin: 10px 0 0; color: var(--red); font-size: 12px; }
+      .steps { display: grid; gap: 17px; margin: 23px 0 0; padding: 0; list-style: none; counter-reset: step; }
+      .steps li { display: grid; grid-template-columns: 27px 1fr; gap: 11px; color: var(--muted); font-size: 13px; }
+      .steps li::before { counter-increment: step; content: counter(step, decimal-leading-zero); color: var(--green); font: 700 11px/24px ui-monospace, monospace; }
+      .steps strong { display: block; margin-bottom: 2px; color: var(--ink); font-size: 13px; }
+      footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 22px; color: var(--muted); font-size: 11px; }
+      .ghost { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 11px; padding: 11px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+      .ghost:hover { border-color: #5b21b6; }
+      .danger { color: var(--red); border-color: #4c1d2a; }
+      .renew { border: 0; border-radius: 999px; padding: 7px 13px; background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; font-size: 12px; font-weight: 700; text-decoration: none; }
+      .status[data-state="online"] { border-color: #5b21b6; color: var(--green); background: #1c1430; }
+      .status[data-state="online"] .dot { background: var(--green); box-shadow: 0 0 12px #a78bfa88; }
+      .status[data-state="linking"] .dot, .status[data-state="connecting"] .dot { background: #fbbf24; }
+      .status[data-state="paused"] { border-color: #4c1d2a; color: var(--red); }
+      .status[data-state="paused"] .dot { background: var(--red); }
+      .view { margin-top: 22px; }
+      .view[hidden] { display: none; }
+      .linked { display: grid; gap: 4px; padding: 18px; border-radius: 14px; background: #0e0c15; border: 1px solid var(--line); }
+      .linked b { font-size: 22px; letter-spacing: .02em; }
+      .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .keybox { border: 1px solid #5b21b6; background: #1c1430; border-radius: 12px; padding: 14px; margin: -26px 0 26px; font-size: 14px; }
+      .keybox code { display: block; margin: 8px 0; font: 750 20px/1.2 ui-monospace, monospace; color: var(--green); letter-spacing: .08em; }
+      .note { margin: 14px 0 0; color: #fbbf24; font-size: 12px; }
+      .admin { margin-top: 18px; }
+      .admin summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; list-style: none; }
+      .admin summary::-webkit-details-marker { display: none; }
+      .admin summary h2 { margin: 0; }
+      .admin summary::after { content: "+"; color: var(--green); font-size: 22px; }
+      .admin[open] summary::after { content: "−"; }
+      .admin-body { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+      .admin-form { display: flex; gap: 10px; align-items: end; }
+      .admin-form label { flex: 1; }
+      .admin-form input { margin-top: 8px; margin-bottom: 0; }
+      .admin-form .ghost { min-height: 46px; }
+      .admin-message { min-height: 20px; margin: 10px 0; color: var(--red); font-size: 12px; }
+      .admin-session-list { display: grid; gap: 10px; }
+      .admin-session { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 13px; background: #0e0c1580; }
+      .admin-session-info { min-width: 0; display: grid; gap: 3px; }
+      .admin-session-info strong { overflow-wrap: anywhere; }
+      .admin-session-info span { color: var(--muted); font-size: 12px; }
+      .admin-session .ghost { flex: 0 0 auto; }
+      .status[data-state="admin-paused"] { border-color: #713f12; color: #fbbf24; background: #451a031f; }
+      .status[data-state="admin-paused"] .dot { background: #fbbf24; }
+      .admin-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+      @media (max-width: 720px) { main { padding-top: 24px; } header { margin-bottom: 38px; flex-wrap: wrap; } .layout { grid-template-columns: 1fr; } .card { padding: 20px; } .qr-stage { min-height: 270px; } }
+      @media (max-width: 480px) { .admin-form { align-items: stretch; flex-direction: column; } .admin-form .ghost { width: 100%; } .admin-session { align-items: stretch; flex-direction: column; } .admin-session .ghost { width: 100%; } }
+      .cf-guard { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: #0b0a10; color: #f3f2f7; text-align: center; }
+      .cf-guard h2 { margin: 18px 0 8px; font-size: 22px; letter-spacing: -.02em; }
+      .cf-guard p { max-width: 360px; margin: 0 auto; color: #8b87a0; font-size: 14px; }
+    </style>
+    <script src="/guard.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs><path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/><path d="M42 24a12 12 0 1 0 0 16" fill="none" stroke="#f3f2f7" stroke-width="5" stroke-linecap="round"/></svg>
+          <span>COREFRAME TECHNOLOGIES™</span>
+        </div>
+        <div class="account"><span id="account-text" class="local">Checking access…</span><a class="renew" href="/pay">Renew</a><button id="logout" class="logout" type="button">Log out</button></div>
+      </header>
+
+      <section class="hero">
+        <div class="eyebrow">Your Coreframe bot</div>
+        <h1>Your WhatsApp,<br>your rules.</h1>
+        <p>Link your own WhatsApp number and Coreframe runs on it: menus, group tools, anti-delete and more. Only you control your bot.</p>
+      </section>
+
+      <nav class="categories" aria-label="Dashboard categories">
+        <a href="#connection">Connection</a>
+        <a href="#guide">Guide &amp; security</a>
+        <a href="#admin">Admin</a>
+      </nav>
+
+      <div class="layout">
+        <section class="card" id="connection">
+          <h2>My WhatsApp bot</h2>
+          <p class="sub">Coreframe never asks for your WhatsApp password or SMS code.</p>
+          <div id="status" class="status" data-state="unlinked"><span class="dot"></span><span id="status-text">Loading…</span></div>
+
+          <!-- Not linked: choose QR or pairing code -->
+          <div id="view-link" class="view" hidden>
+            <div class="tabs" role="tablist" aria-label="Link method">
+              <button class="tab" id="qr-tab" role="tab" aria-selected="false" aria-controls="qr-panel">QR code</button>
+              <button class="tab" id="code-tab" role="tab" aria-selected="true" aria-controls="code-panel">Pairing code</button>
+            </div>
+            <div class="panel" id="qr-panel" role="tabpanel" aria-labelledby="qr-tab" hidden>
+              <p class="hint">Best when this page is open on a computer and WhatsApp is on your phone.</p>
+              <button id="show-qr" class="primary" type="button">Show my QR code</button>
+            </div>
+            <div class="panel" id="code-panel" role="tabpanel" aria-labelledby="code-tab">
+              <form id="pairing-form">
+                <label for="phone">Your WhatsApp number</label>
+                <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+234 801 234 5678" required>
+                <p class="hint">Include your country code. Best when this page is open on the same phone.</p>
+                <button id="request-code" class="primary" type="submit">Get pairing code</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Linking: show the QR or the code -->
+          <div id="view-wait" class="view" hidden>
+            <div id="wait-qr" class="qr-stage" hidden><img id="qr" alt="WhatsApp link QR code"></div>
+            <div id="wait-code" hidden>
+              <p class="sub">Enter this code on your phone under <b>Linked devices → Link with phone number</b>.</p>
+              <div id="pairing-code" class="code"></div>
+            </div>
+            <div id="wait-loading" class="qr-stage"><div class="placeholder"><strong>Getting your code…</strong>This takes a few seconds.</div></div>
+            <div class="row"><button id="cancel" class="ghost" type="button">Cancel</button></div>
+          </div>
+
+          <!-- Linked -->
+          <div id="view-linked" class="view" hidden>
+            <div class="linked"><span class="sub">Linked number</span><b id="linked-number">—</b><span id="linked-since" class="sub"></span></div>
+            <p id="paused-note" class="note" hidden>Your subscription has ended, so the bot is paused. Renew and it switches back on by itself.</p>
+            <div class="row">
+              <a id="renew-big" class="primary" href="/pay" style="text-align:center;text-decoration:none" hidden>Renew for ₦2,000</a>
+              <button id="unlink" class="ghost danger" type="button">Unlink this number</button>
+            </div>
+          </div>
+          <p id="error" class="error" role="status"></p>
+        </section>
+
+        <aside class="card" id="guide">
+          <h2>Finish on your phone</h2>
+          <p class="sub">Use the WhatsApp account you want Coreframe to run on.</p>
+          <ol class="steps">
+            <li><span><strong>Open WhatsApp</strong>Go to Settings, then Linked devices, then Link a device.</span></li>
+            <li><span><strong>Pick your method</strong>Scan the QR, or tap Link with phone number instead.</span></li>
+            <li><span><strong>Say hi to your bot</strong>Send <b>.menu</b> in any chat to see every command.</span></li>
+          </ol>
+          <div style="height:1px;background:var(--line);margin:23px 0 17px"></div>
+          <h2 style="font-size:15px">Security</h2>
+          <p class="sub">Lost a phone or used a shared computer? Sign Coreframe out everywhere except here.</p>
+          <div class="row"><button id="logout-others" class="ghost" type="button">Sign out other devices</button></div>
+          <p class="sub" style="margin-top:14px">To stop the bot at any time, unlink here or remove it from Linked devices on your phone.</p>
+        </aside>
+      </div>
+
+      <details class="card admin" id="admin">
+        <summary><h2>Admin session controls</h2><span class="sub">Owner access · manage customer bots</span></summary>
+        <div class="admin-body">
+          <div id="admin-login-view">
+            <p class="sub">Enter your owner admin PIN to view and manage customer sessions.</p>
+            <form id="admin-login" class="admin-form">
+              <label for="admin-pin">Admin PIN<input id="admin-pin" type="password" autocomplete="current-password" required></label>
+              <button class="ghost" id="admin-login-button" type="submit">Unlock admin</button>
+            </form>
+            <div id="admin-login-message" class="admin-message" role="status"></div>
+          </div>
+          <div id="admin-panel" hidden>
+            <div class="admin-actions"><p class="sub">Pause stops a bot without unlinking its WhatsApp account. Reconnect starts it again if its subscription is active.</p><button id="admin-logout" class="ghost" type="button">Lock</button></div>
+            <div id="admin-message" class="admin-message" role="status"></div>
+            <div id="admin-sessions" class="admin-session-list"></div>
+          </div>
+        </div>
+      </details>
+
+      <footer><span>© Coreframe Technologies™</span><span>Your WhatsApp. Your rules.</span></footer>
+    </main>
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+      const $ = (selector) => document.querySelector(selector);
+      const socket = io();
+      socket.on('connect_error', () => showError('Live updates disconnected. Coreframe is reconnecting automatically; this page will stay open.'));
+      socket.on('connect', () => showError(''));
+      window.addEventListener('cf:locked', () => { socket.off('connect_error'); socket.disconnect(); });
+
+      const showError = (text, ok) => {
+        $('#error').textContent = text || '';
+        $('#error').style.color = ok ? 'var(--green)' : 'var(--red)';
+      };
+
+      // Account bar
+      fetch('/api/access/status').then((r) => r.json()).then(({ access }) => {
+        if (!access) return location.reload();
+        const until = new Date(access.expiresAt);
+        const days = Math.max(0, Math.ceil((until - Date.now()) / 86400000));
+        $('#account-text').textContent = `${access.email} · ${days} day${days === 1 ? '' : 's'} left`;
+        $('#account-text').title = `Until ${until.toLocaleString()}`;
+      });
+      $('#logout').addEventListener('click', async () => {
+        await fetch('/api/access/logout', { method: 'POST' });
+        location.reload();
+      });
+      $('#logout-others').addEventListener('click', async () => {
+        const r = await fetch('/api/access/logout-others', { method: 'POST' }).then((x) => x.json()).catch(() => ({}));
+        showError(r.ok ? `Done. ${r.count} other device${r.count === 1 ? ' was' : 's were'} signed out.` : r.error || 'Could not sign out other devices.', r.ok);
+      });
+
+      const adminLoginView = $('#admin-login-view');
+      const adminPanel = $('#admin-panel');
+      const adminMessage = $('#admin-message');
+      const adminLoginMessage = $('#admin-login-message');
+      const adminList = $('#admin-sessions');
+      const adminFetch = async (url, options = {}) => {
+        const response = await fetch(url, options);
+        const data = await response.json().catch(() => ({}));
+        return { response, data };
+      };
+      async function loadAdminSessions() {
+        const { response, data } = await adminFetch('/api/access/admin/sessions');
+        if (response.status === 401) {
+          adminLoginView.hidden = false;
+          adminPanel.hidden = true;
+          return;
+        }
+        if (!response.ok) throw new Error(data.error || 'Could not load customer sessions.');
+        adminLoginView.hidden = true;
+        adminPanel.hidden = false;
+        adminList.replaceChildren();
+        if (!data.sessions.length) {
+          const empty = document.createElement('p');
+          empty.className = 'sub';
+          empty.textContent = 'No customer bots yet.';
+          adminList.append(empty);
+          return;
+        }
+        for (const session of data.sessions) {
+          const row = document.createElement('div');
+          row.className = 'admin-session';
+          const info = document.createElement('div');
+          info.className = 'admin-session-info';
+          const email = document.createElement('strong');
+          email.textContent = session.email;
+          const details = document.createElement('span');
+          const number = session.number ? `+${session.number}` : 'No WhatsApp linked';
+          const days = session.daysLeft === null ? 'No subscription' : `${session.daysLeft} day${session.daysLeft === 1 ? '' : 's'} left`;
+          details.textContent = `${number} · ${session.state} · ${days}`;
+          info.append(email, details);
+
+          const button = document.createElement('button');
+          button.className = 'ghost';
+          button.type = 'button';
+          const action = session.adminPaused ? 'resume' : 'pause';
+          button.textContent = session.adminPaused
+            ? session.number ? 'Reconnect' : 'Enable'
+            : session.state === 'linking' ? 'Cancel link' : 'Disconnect';
+          button.disabled = action === 'resume'
+            ? Boolean(session.number && session.daysLeft === 0)
+            : session.state === 'unlinked';
+          button.addEventListener('click', async () => {
+            button.disabled = true;
+            adminMessage.textContent = '';
+            try {
+              const { response: result, data: resultData } = await adminFetch('/api/access/admin/sessions/action', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: session.email, action }),
+              });
+              if (!result.ok) throw new Error(resultData.error || 'Could not update that session.');
+              adminMessage.textContent = action === 'pause' ? 'Session disconnected.' : 'Reconnect requested.';
+              await loadAdminSessions();
+            } catch (error) {
+              adminMessage.textContent = error.message;
+              button.disabled = false;
+            }
+          });
+          row.append(info, button);
+          adminList.append(row);
+        }
+      }
+
+      $('#admin-login').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = $('#admin-login-button');
+        button.disabled = true;
+        adminLoginMessage.textContent = '';
+        try {
+          const { response, data } = await adminFetch('/api/access/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ pin: $('#admin-pin').value }),
+          });
+          if (!response.ok) throw new Error(data.error || 'Admin login failed.');
+          $('#admin-pin').value = '';
+          await loadAdminSessions();
+          adminLoginMessage.textContent = '';
+        } catch (error) {
+          adminLoginMessage.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+      $('#admin-logout').addEventListener('click', async () => {
+        await adminFetch('/api/access/admin/logout', { method: 'POST' });
+        adminPanel.hidden = true;
+        adminLoginView.hidden = false;
+        adminMessage.textContent = '';
+      });
+      loadAdminSessions().catch((error) => { adminLoginMessage.textContent = error.message; });
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('welcome')) {
+        const note = document.createElement('div');
+        note.className = 'welcome';
+        note.textContent = '✅ Payment confirmed by Flutterwave. Welcome to Coreframe! Link your WhatsApp below.';
+        $('.hero').after(note);
+      }
+      const savedKey = sessionStorage.getItem('cf_account_key');
+      if (savedKey) {
+        const box = document.createElement('div');
+        box.className = 'keybox';
+        box.innerHTML = '<b>Save your account key.</b> You need it with your email to open Coreframe on another device. It is shown only once.<code></code><button class="ghost" type="button">I saved it</button>';
+        box.querySelector('code').textContent = savedKey;
+        box.querySelector('button').addEventListener('click', () => { sessionStorage.removeItem('cf_account_key'); box.remove(); });
+        $('.hero').after(box);
+      }
+      if (params.size) history.replaceState(null, '', '/');
+
+      function selectTab(name) {
+        for (const tabName of ['qr', 'code']) {
+          const selected = tabName === name;
+          $(`#${tabName}-tab`).setAttribute('aria-selected', String(selected));
+          $(`#${tabName}-panel`).hidden = !selected;
+        }
+      }
+      $('#qr-tab').addEventListener('click', () => selectTab('qr'));
+      $('#code-tab').addEventListener('click', () => selectTab('code'));
+      // A phone visiting the page cannot scan its own screen, so start on the pairing code there
+      selectTab(matchMedia('(pointer: coarse)').matches ? 'code' : 'qr');
+
+      const labels = {
+        unlinked: 'Not linked yet',
+        linking: 'Waiting for you to link on your phone…',
+        connecting: 'Connecting to WhatsApp…',
+        online: 'Online and answering commands',
+        stopped: 'Starting your bot…',
+        paused: 'Paused: subscription ended',
+        'admin-paused': 'Disconnected by the owner',
+      };
+
+      let lastMethod = null;
+      socket.on('bot:status', (s) => {
+        $('#status').dataset.state = s.state;
+        $('#status-text').textContent = labels[s.state] || s.state;
+        $('#view-link').hidden = s.state !== 'unlinked';
+        $('#view-wait').hidden = s.state !== 'linking';
+        $('#view-linked').hidden = !['online', 'connecting', 'stopped', 'paused', 'admin-paused'].includes(s.state);
+        $('#request-code').disabled = false;
+        $('#show-qr').disabled = false;
+
+        if (s.state === 'linking') {
+          const showCode = Boolean(s.pairingCode);
+          const showQr = !showCode && lastMethod !== 'pairing' && Boolean(s.qr);
+          $('#wait-code').hidden = !showCode;
+          $('#wait-qr').hidden = !showQr;
+          $('#wait-loading').hidden = showCode || showQr;
+          if (showCode) $('#pairing-code').textContent = s.pairingCode.replace(/^(.{4})(.{4})$/, '$1-$2');
+          if (showQr) $('#qr').src = s.qr;
+        }
+        if (s.number) $('#linked-number').textContent = '+' + s.number;
+        $('#linked-since').textContent = s.linkedAt ? `Linked ${new Date(s.linkedAt).toLocaleDateString()}` : '';
+        $('#paused-note').hidden = !['paused', 'admin-paused'].includes(s.state);
+        if (s.state === 'admin-paused') $('#paused-note').textContent = 'The owner temporarily disconnected this bot. Your WhatsApp link and settings are still saved.';
+        else $('#paused-note').textContent = 'Your subscription has ended, so the bot is paused. Renew and it switches back on by itself.';
+        $('#renew-big').hidden = s.state !== 'paused';
+        if (s.state === 'online') showError('');
+        if (s.error) showError(s.error);
+      });
+      socket.on('bot:error', ({ message }) => {
+        showError(message);
+        $('#request-code').disabled = false;
+        $('#show-qr').disabled = false;
+      });
+
+      $('#show-qr').addEventListener('click', () => {
+        showError('');
+        lastMethod = 'qr';
+        $('#show-qr').disabled = true;
+        socket.emit('bot:link', { method: 'qr' });
+      });
+      $('#pairing-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        showError('');
+        lastMethod = 'pairing';
+        $('#request-code').disabled = true;
+        socket.emit('bot:link', { method: 'pairing', phone: $('#phone').value });
+      });
+      $('#cancel').addEventListener('click', () => socket.emit('bot:cancel'));
+      $('#unlink').addEventListener('click', () => {
+        if (!confirm('Unlink this number? Your bot stops and logs out of WhatsApp. Your settings are kept.')) return;
+        socket.emit('bot:unlink');
+      });
+    </script>
+  </body>
+</html>

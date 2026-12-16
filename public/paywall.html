@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b0a10">
+    <title>Coreframe Technologies™ · Get access</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #0b0a10;
+        --panel: #13111c;
+        --line: #2a2540;
+        --ink: #f3f2f7;
+        --silver: #b9b6c8;
+        --muted: #8b87a0;
+        --violet: #8b5cf6;
+        --violet-soft: #a78bfa;
+        --violet-deep: #4c1d95;
+        --red: #fb7185;
+        --green: #86efac;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh; margin: 0; color: var(--ink);
+        isolation: isolate;
+        background: radial-gradient(ellipse at 50% -15%, #2b1752 0, var(--bg) 46rem);
+        font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      body::before { position: fixed; z-index: -1; inset: 0; content: ""; pointer-events: none; background: radial-gradient(ellipse at 88% 55%, #6d28d91c, transparent 34%), radial-gradient(ellipse at 5% 76%, #a78bfa12, transparent 30%); }
+      main { width: min(100% - 32px, 1000px); margin: 0 auto; padding: 36px 0 56px; }
+      header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 56px; }
+      .brand { display: flex; align-items: center; gap: 12px; font-weight: 760; letter-spacing: .08em; font-size: 14px; }
+      .mark { width: 38px; height: 38px; }
+      .tm { color: var(--muted); font-weight: 500; }
+      .eyebrow { color: var(--violet-soft); font-size: 11px; font-weight: 750; letter-spacing: .2em; text-transform: uppercase; }
+      h1 { margin: 12px 0 10px; font-size: clamp(36px, 7vw, 60px); line-height: 1.02; letter-spacing: -.05em; }
+      .lead { max-width: 620px; margin: 0; color: var(--silver); font-size: 17px; }
+      .layout { display: grid; grid-template-columns: 1.05fr .95fr; gap: 20px; margin-top: 38px; align-items: start; }
+      .card { border: 1px solid #ffffff16; border-radius: 22px; background: color-mix(in srgb, var(--panel) 70%, transparent); padding: 26px; box-shadow: 0 22px 70px #00000028, inset 0 1px #ffffff08; backdrop-filter: blur(18px); transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease; animation: rise-in .55s both; }
+      .card:hover { transform: translateY(-2px); border-color: #a78bfa40; box-shadow: 0 26px 76px #00000035, inset 0 1px #ffffff0d; }
+      @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+      .price { display: flex; align-items: baseline; gap: 8px; margin: 6px 0 4px; }
+      .price strong { font-size: 46px; letter-spacing: -.04em; }
+      .price span { color: var(--muted); }
+      ul.features { list-style: none; padding: 0; margin: 18px 0 22px; display: grid; gap: 10px; color: var(--silver); }
+      ul.features li::before { content: "◆"; color: var(--violet); margin-right: 10px; font-size: 11px; }
+      .primary, .secondary {
+        display: inline-flex; justify-content: center; align-items: center; width: 100%; border-radius: 12px; padding: 14px 16px;
+        font: inherit; font-weight: 720; cursor: pointer; text-decoration: none; border: 0;
+      }
+      .primary { background: linear-gradient(135deg, var(--violet), #6d28d9); color: white; box-shadow: 0 10px 30px #7c3aed40; transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
+      .primary:hover { filter: brightness(1.08); transform: translateY(-2px); box-shadow: 0 14px 34px #7c3aed55; }
+      .primary:disabled { opacity: .55; cursor: wait; }
+      .secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      .note { color: var(--muted); font-size: 12.5px; margin: 12px 0 0; }
+      .links { display: flex; flex-direction: column; gap: 8px; margin-top: 18px; }
+      .link { background: none; border: 0; padding: 0; color: var(--violet-soft); font: inherit; font-size: 14px; cursor: pointer; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+      .panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
+      .panel[hidden] { display: none; }
+      label { display: block; margin: 2px 0 7px; font-size: 12px; font-weight: 650; color: var(--silver); }
+      input {
+        width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 13px 14px; margin-bottom: 12px; outline: none;
+        background: #0e0c15; color: var(--ink); font: inherit;
+      }
+      input:focus { border-color: var(--violet); box-shadow: 0 0 0 3px #8b5cf62e; }
+      input.code { font: 700 24px/1 ui-monospace, Consolas, monospace; letter-spacing: .5em; text-align: center; }
+      .msg { min-height: 20px; margin: 4px 0 10px; font-size: 13px; }
+      .msg.error { color: var(--red); }
+      .msg.ok { color: var(--green); }
+      .alert { border: 1px solid #7f1d1d; background: #2a0f16; color: #fecdd3; border-radius: 12px; padding: 12px 14px; margin-top: 22px; font-size: 14px; }
+      .alert[hidden] { display: none; }
+      ol.steps { margin: 4px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 16px; }
+      ol.steps li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; color: var(--silver); font-size: 14px; }
+      ol.steps li::before { counter-increment: s; content: counter(s, decimal-leading-zero); color: var(--violet-soft); font: 700 12px/22px ui-monospace, monospace; }
+      ol.steps strong { display: block; color: var(--ink); }
+      footer { display: flex; justify-content: space-between; gap: 16px; margin-top: 30px; color: var(--muted); font-size: 11.5px; }
+      @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } header { margin-bottom: 36px; } }
+      .cf-guard { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 24px; background: #0b0a10; color: #f3f2f7; text-align: center; }
+      .cf-guard h2 { margin: 18px 0 8px; font-size: 22px; letter-spacing: -.02em; }
+      .cf-guard p { max-width: 360px; margin: 0 auto; color: #8b87a0; font-size: 14px; }
+      @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+    </style>
+    <script src="/guard.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+            <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#6d28d9"/></linearGradient></defs>
+            <path d="M32 4 56 18v28L32 60 8 46V18z" fill="none" stroke="url(#g)" stroke-width="5" stroke-linejoin="round"/>
+            <path d="M42 24a12 12 0 1 0 0 16" fill="none" stroke="#f3f2f7" stroke-width="5" stroke-linecap="round"/>
+          </svg>
+          <span>COREFRAME TECHNOLOGIES<span class="tm">™</span></span>
+        </div>
+      </header>
+
+      <div class="eyebrow">WhatsApp automation</div>
+      <h1>Your WhatsApp.<br>Your rules.</h1>
+      <p class="lead">Group tools, AI, downloads, games and smart protection, all inside your own WhatsApp. Subscribe to unlock the Coreframe dashboard and link your account.</p>
+
+      <div id="alert" class="alert" role="alert" hidden></div>
+
+      <div class="layout">
+        <section class="card">
+          <div class="eyebrow">Subscription</div>
+          <div class="price"><strong id="price">₦2,000</strong><span id="period">/ 30 days</span></div>
+          <ul class="features">
+            <li>Full access to the Coreframe dashboard</li>
+            <li>Link your WhatsApp with a QR or pairing code</li>
+            <li>180+ commands, carousel menus, anti-delete and anti-spam</li>
+            <li>Renew manually; paying early adds 30 days on top</li>
+          </ul>
+          <a class="primary" href="/pay" id="pay">Pay with Flutterwave</a>
+          <p class="note">Secure checkout by Flutterwave. Access opens after Flutterwave confirms your payment, and it stays tied to the email you pay with, not to your phone.</p>
+
+          <div class="links">
+            <button class="link" id="show-login" type="button" hidden>Already have an account? Log in with email</button>
+            <button class="link" id="show-referral" type="button">Already have a referral code?</button>
+            <button class="link" id="show-restore" type="button">Paid but can't get in? Use your transaction ID</button>
+          </div>
+
+          <form class="panel" id="login-panel" hidden>
+            <label for="login-email">Your Coreframe email</label>
+            <input id="login-email" name="email" type="email" autocomplete="email" required>
+            <div class="msg" id="login-msg" role="status"></div>
+            <button class="primary" id="login-btn" type="submit">Email me a login code</button>
+          </form>
+
+          <form class="panel" id="code-panel" hidden>
+            <p class="note" id="code-intro" style="margin-top:0"></p>
+            <label for="login-code">6-digit code</label>
+            <input class="code" id="login-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required>
+            <div class="msg" id="code-msg" role="status"></div>
+            <button class="primary" id="code-btn" type="submit">Log in</button>
+            <button class="link" id="resend" type="button" style="margin-top:10px">Send a new code</button>
+          </form>
+
+          <form class="panel" id="referral-panel" hidden>
+            <label for="referral-email">Your email</label>
+            <input id="referral-email" name="email" type="email" autocomplete="email" required>
+            <label for="referral">Referral code</label>
+            <input class="code" id="referral" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required>
+            <div class="msg" id="referral-msg" role="status"></div>
+            <button class="primary" id="referral-btn" type="submit">Unlock with code</button>
+          </form>
+
+          <form class="panel" id="restore-panel" hidden>
+            <label for="email">Email you paid with</label>
+            <input id="email" name="email" type="email" autocomplete="email" required>
+            <label for="reference">Transaction ID from your receipt, or your account key (CF-…)</label>
+            <input id="reference" name="reference" required>
+            <div class="msg" id="restore-msg" role="status"></div>
+            <button class="primary" id="restore-btn" type="submit">Open my access</button>
+          </form>
+        </section>
+
+        <aside class="card">
+          <div class="eyebrow">How it works</div>
+          <ol class="steps" style="margin-top:14px">
+            <li><span><strong>Pay ₦2,000</strong>Checkout opens on Flutterwave. Use an email you can reach.</span></li>
+            <li><span><strong>We confirm it</strong>Our server checks the payment with Flutterwave directly before unlocking anything.</span></li>
+            <li><span><strong>You're in</strong>You come back here with the dashboard unlocked for 30 days.</span></li>
+            <li><span><strong>Link WhatsApp</strong>Scan the QR or use a pairing code, and start with <code>.menu</code>.</span></li>
+          </ol>
+          <p class="note" style="margin-top:22px">Changed phones? Your days and your bot stay on your email. Log in with your email and the code we send you.</p>
+        </aside>
+      </div>
+
+      <footer><span>© Coreframe Technologies™</span><span>Your WhatsApp. Your rules.</span></footer>
+    </main>
+
+    <script>
+      const $ = (s) => document.querySelector(s);
+      const params = new URLSearchParams(location.search);
+      if (params.get('error')) {
+        $('#alert').textContent = params.get('error');
+        $('#alert').hidden = false;
+        history.replaceState(null, '', '/');
+      }
+
+      const naira = (n, c) => (c === 'NGN' ? '₦' : c + ' ') + Number(n).toLocaleString();
+      let referralLocked = false;
+      fetch('/api/access/status').then((r) => r.json()).then((s) => {
+        $('#show-login').hidden = !s.emailLogin;
+        const loginEmail = params.get('login');
+        if (loginEmail) {
+          history.replaceState(null, '', '/');
+          askCode(loginEmail, `${params.get('paid') ? 'Payment confirmed by Flutterwave. ' : ''}This email already has a Coreframe account, so enter the 6-digit code we emailed to ${loginEmail} to log in.`);
+        }
+        if (s.access) return location.reload();
+        $('#price').textContent = naira(s.price, s.currency);
+        $('#period').textContent = `/ ${s.days} days`;
+        referralLocked = s.referral.locked;
+        if (referralLocked) lockReferral('Too many wrong codes. Referral access is locked on this device.');
+        else if (s.referral.triesLeft < 3) $('#referral-msg').textContent = `${s.referral.triesLeft} ${s.referral.triesLeft === 1 ? 'try' : 'tries'} left.`;
+      }).catch(() => {});
+
+      function toggle(panel, other) {
+        $(panel).hidden = !$(panel).hidden;
+        $(other).hidden = true;
+        if (!$(panel).hidden) $(panel).querySelector('input').focus();
+      }
+      const panels = ['#login-panel', '#referral-panel', '#restore-panel', '#code-panel'];
+      function only(panel) {
+        for (const p of panels) $(p).hidden = p !== panel;
+      }
+      $('#show-login').addEventListener('click', () => only($('#login-panel').hidden ? '#login-panel' : null));
+      $('#show-referral').addEventListener('click', () => only($('#referral-panel').hidden ? '#referral-panel' : null));
+      $('#show-restore').addEventListener('click', () => only($('#restore-panel').hidden ? '#restore-panel' : null));
+
+      // Second step of every login: the code sent to the email
+      let codeEmail = '';
+      function askCode(email, intro) {
+        codeEmail = email;
+        only('#code-panel');
+        $('#code-intro').textContent = intro || `We emailed a 6-digit code to ${email}. It expires in 10 minutes. Check spam too.`;
+        $('#code-msg').textContent = '';
+        $('#login-code').value = '';
+        $('#login-code').focus();
+      }
+      $('#code-panel').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('#code-btn').disabled = true;
+        const { ok, data } = await post('/api/access/login-verify', { email: codeEmail, code: $('#login-code').value });
+        $('#code-btn').disabled = false;
+        if (ok && data.active) {
+          $('#code-msg').className = 'msg ok';
+          $('#code-msg').textContent = 'Logged in. Opening Coreframe…';
+          return setTimeout(() => location.reload(), 400);
+        }
+        $('#code-msg').className = 'msg error';
+        $('#code-msg').textContent = ok ? 'You are logged in, but your subscription has ended. Pay to renew and your bot switches back on.' : data.error || 'Wrong code.';
+      });
+      $('#resend').addEventListener('click', async () => {
+        const { ok, data } = await post('/api/access/login-code', { email: codeEmail });
+        $('#code-msg').className = ok ? 'msg ok' : 'msg error';
+        $('#code-msg').textContent = ok ? 'New code sent.' : data.error;
+      });
+      $('#login-panel').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('#login-btn').disabled = true;
+        const email = $('#login-email').value.trim();
+        const { ok, data } = await post('/api/access/login-code', { email });
+        $('#login-btn').disabled = false;
+        if (ok) return askCode(email, data.message);
+        $('#login-msg').className = 'msg error';
+        $('#login-msg').textContent = data.error;
+      });
+
+      function lockReferral(message) {
+        $('#referral').disabled = true;
+        $('#referral-btn').disabled = true;
+        $('#referral-msg').className = 'msg error';
+        $('#referral-msg').textContent = message;
+      }
+
+      async function post(url, body) {
+        const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        return { ok: res.ok, data: await res.json().catch(() => ({})) };
+      }
+
+      $('#referral-panel').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (referralLocked) return;
+        $('#referral-btn').disabled = true;
+        const { ok, data } = await post('/api/access/referral', { code: $('#referral').value, email: $('#referral-email').value });
+        if (ok && data.needsCode) {
+          $('#referral-btn').disabled = false;
+          return askCode(data.email, `Code accepted. To finish, enter the 6-digit code we emailed to ${data.email}.`);
+        }
+        if (ok) {
+          if (data.accountKey) sessionStorage.setItem('cf_account_key', data.accountKey);
+          $('#referral-msg').className = 'msg ok';
+          $('#referral-msg').textContent = 'Code accepted. Opening Coreframe…';
+          return setTimeout(() => location.reload(), 500);
+        }
+        if (data.locked) { referralLocked = true; return lockReferral(data.error); }
+        $('#referral-msg').className = 'msg error';
+        $('#referral-msg').textContent = data.error || 'Wrong code.';
+        if (!data.badEmail && !data.accountExists) $('#referral').value = '';
+        $('#referral-btn').disabled = false;
+      });
+
+      $('#restore-panel').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        $('#restore-btn').disabled = true;
+        $('#restore-msg').className = 'msg';
+        $('#restore-msg').textContent = 'Checking…';
+        const { ok, data } = await post('/api/access/restore', { email: $('#email').value, reference: $('#reference').value });
+        if (ok && data.needsCode) { $('#restore-btn').disabled = false; return askCode(data.email, `Payment found. To protect your account, enter the code we emailed to ${data.email}.`); }
+        if (ok) { $('#restore-msg').className = 'msg ok'; $('#restore-msg').textContent = 'Found it. Opening Coreframe…'; return setTimeout(() => location.reload(), 500); }
+        $('#restore-msg').className = 'msg error';
+        $('#restore-msg').textContent = data.error || 'Could not find that payment.';
+        $('#restore-btn').disabled = false;
+      });
+    </script>
+  </body>
+</html>
