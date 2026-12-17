@@ -31,7 +31,7 @@ export const config = {
 
   dashboard: bool(process.env.DASHBOARD, true),
   dashboardHost: process.env.BOT_HOST || '127.0.0.1',
-  dashboardPort: Number(process.env.BOT_PORT || 3000),
+  dashboardPort: Number(process.env.PORT || process.env.BOT_PORT || 3000),
 
   /** Picture shown above the menu: a file path or an https link. Set to "none" to turn it off. */
   menuImage: process.env.MENU_IMAGE || 'assets/banner.jpg',

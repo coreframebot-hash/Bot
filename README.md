@@ -57,6 +57,20 @@ The website (`http://127.0.0.1:3000` by default) is now behind a paywall:
 4. Access belongs to the **email they paid with**, not their phone or browser. On a new device they use **Already paid?** with that email and the transaction ID from their receipt. Paying again before expiry adds 30 days on top. The same transaction never counts twice.
 5. **Already have a referral code?** asks for an email and the code. The right code (`REFERRAL_CODE`, default `201222`) creates a new account on that email for `REFERRAL_ACCESS_DAYS` and shows an **account key** (`CF-XXXX-XXXX-XXXX`) once, which they use with **Already paid?** on other devices. A code can't open an email that already has an account, so nobody can use the code to get into a paying customer's account. Three wrong codes lock that browser; ten wrong codes from one network pause it for a day.
 
+### Hosting the website and bots together
+
+Run the app as one persistent Node.js service with Node 20 or newer and the start command `npm start`. This starts the website, restores eligible customer bots, and starts the owner WhatsApp bot in the same process. If the dashboard cannot bind its host or port, startup now fails visibly instead of leaving the bot running with the website unavailable.
+
+Set these hosting environment values:
+
+- `DASHBOARD=true` (the default) and `BOT_HOST=0.0.0.0` so the hosting provider can reach the website.
+- Let the provider supply `PORT`; the app uses it automatically. `BOT_PORT` is only used when `PORT` is not set.
+- `TRUST_PROXY=true` when HTTPS is terminated by the hosting provider's reverse proxy, and set `PUBLIC_URL=https://your-domain` for renewal links.
+- Use a persistent writable volume for `BOT_AUTH_DIR`, `BOT_DATA_DIR`, and `SESSIONS_DIR`. These hold the owner's WhatsApp login, customer logins, subscriptions, and session encryption key. Back up `SESSION_SECRET` and keep it unchanged across restarts/deploys.
+- Configure `FLW_SECRET_KEY`, `FLW_SECRET_HASH`, and the Flutterwave redirect/webhook URLs for payments. Set up `SMTP_*` if email login verification is enabled.
+
+The customer connection page is served after a payment is verified or a referral code is accepted (and any required email login is completed). The customer then chooses **QR code** or **Pairing code** on that page; the QR/code is delivered through the website's live connection. The owner bot's own first-login QR or pairing code appears in the host logs, and can be configured with `LOGIN_METHOD` and `PAIRING_NUMBER`.
+
 ## Customer bots (one bot per customer)
 
 Every paying account gets **its own bot on its own WhatsApp number**:

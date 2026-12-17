@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import QRCode from 'qrcode';
 import { Server } from 'socket.io';
+import { config } from './config.js';
 import {
   AccessError,
   accessConfig,
@@ -88,8 +89,8 @@ export async function startDashboard({ sessions }) {
   const server = createServer(app);
   // Live updates only from this site's own pages, and only small messages
   const io = new Server(server, { maxHttpBufferSize: 10_000, serveClient: true, allowRequest: (req, done) => done(null, sameOrigin(req)) });
-  const host = process.env.BOT_HOST || '127.0.0.1';
-  const port = Number(process.env.BOT_PORT || 3000);
+  const host = config.dashboardHost;
+  const port = config.dashboardPort;
   if (process.env.TRUST_PROXY) app.set('trust proxy', process.env.TRUST_PROXY === 'true' ? true : process.env.TRUST_PROXY);
   app.disable('x-powered-by');
   app.disable('etag');

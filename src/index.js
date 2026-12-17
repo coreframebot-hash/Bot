@@ -23,10 +23,7 @@ const sessions = config.dashboard ? await import('./sessions.js') : null;
 await sessions?.startSessionManager({ logger });
 
 const dashboard = config.dashboard
-  ? await import('./dashboard.js').then((m) => m.startDashboard({ sessions })).catch((error) => {
-      term.log.warn(`Website is off: ${error.message}`);
-      return null;
-    })
+  ? await import('./dashboard.js').then((m) => m.startDashboard({ sessions }))
   : null;
 
 // ─── Login choice for the owner bot, kept across reconnects so we only ask once ───
